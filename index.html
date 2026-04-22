@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm điểm bài thi theo lớp</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-actions only-actions">
+        <button id="exportCurrentBtn" class="btn btn-primary">Xuất lớp đang chọn</button>
+        <button id="exportAllBtn" class="btn btn-secondary">Xuất tất cả lớp</button>
+      </div>
+    </header>
+
+    <main class="layout app-layout">
+      <section class="panel sticky-panel left-panel">
+        <div class="panel-head compact-head">
+          <h2>Thiết lập chấm bài</h2>
+        </div>
+
+        <div class="grid two-col">
+          <label class="field">
+            <span>Khối lớp</span>
+            <select id="gradeSelect">
+              <option value="">Chọn khối</option>
+              <option value="6">Khối 6</option>
+              <option value="7">Khối 7</option>
+              <option value="8">Khối 8</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Lớp</span>
+            <select id="classSelect" disabled>
+              <option value="">Chọn lớp</option>
+            </select>
+          </label>
+        </div>
+
+
+        <form id="scoreForm" autocomplete="off">
+          <label class="field">
+            <span>Họ và tên học sinh</span>
+            <input id="studentName" type="text" placeholder="Ví dụ: Nguyễn Hoàng Minh" maxlength="80" />
+          </label>
+
+          <div class="part-card">
+            <div class="part-meta">
+              <h3>Part 1</h3>
+              <p>4 điểm · 8 câu</p>
+            </div>
+            <label class="field inline-field compact-inline-field">
+              <span>Số câu đúng</span>
+              <input id="part1Correct" type="number" min="0" max="8" step="1" inputmode="numeric" placeholder="0 - 8" />
+            </label>
+            <div class="score-box compact-score-box">
+              <span>Điểm</span>
+              <strong id="part1Score">0</strong>
+            </div>
+          </div>
+
+          <div class="part-card">
+            <div class="part-meta">
+              <h3>Part 2</h3>
+              <p>3 điểm · 6 câu</p>
+            </div>
+            <label class="field inline-field compact-inline-field">
+              <span>Số câu đúng</span>
+              <input id="part2Correct" type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="0 - 6" />
+            </label>
+            <div class="score-box compact-score-box">
+              <span>Điểm</span>
+              <strong id="part2Score">0</strong>
+            </div>
+          </div>
+
+          <div class="part-card">
+            <div class="part-meta">
+              <h3>Part 3</h3>
+              <p>3 điểm · 6 câu</p>
+            </div>
+            <label class="field inline-field compact-inline-field">
+              <span>Số câu đúng</span>
+              <input id="part3Correct" type="number" min="0" max="6" step="1" inputmode="numeric" placeholder="0 - 6" />
+            </label>
+            <div class="score-box compact-score-box">
+              <span>Điểm</span>
+              <strong id="part3Score">0</strong>
+            </div>
+          </div>
+
+          <div class="total-card compact-total-card">
+            <div>
+              <span>Tổng điểm</span>
+              <strong id="totalScore">0</strong>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" id="saveBtn" class="btn btn-primary btn-wide">Lưu học sinh</button>
+            <button type="button" id="resetFormBtn" class="btn btn-secondary">Làm mới form</button>
+          </div>
+
+          <div class="action-row compact-row">
+            <button type="button" id="clearClassBtn" class="btn btn-danger">Xóa dữ liệu lớp đang chọn</button>
+          </div>
+
+          <p id="storageHint" class="storage-note"></p>
+        </form>
+      </section>
+
+      <section class="panel main-panel right-panel">
+        <div class="panel-head responsive-head">
+          <div>
+            <h2>Danh sách điểm</h2>
+            <p id="currentClassLabel" class="panel-note">Chưa chọn lớp</p>
+          </div>
+          <div class="toolbar">
+            <label class="field small-field">
+              <span>Sắp xếp</span>
+              <select id="sortModeSelect">
+                <option value="given">Theo tên</option>
+                <option value="full">Theo họ tên đầy đủ</option>
+              </select>
+            </label>
+            <label class="field small-field">
+              <span>Tìm nhanh</span>
+              <input id="searchInput" type="text" placeholder="Tìm theo tên học sinh" />
+            </label>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Số học sinh</span>
+            <strong id="studentCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Điểm trung bình</span>
+            <strong id="averageScore">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Cao nhất</span>
+            <strong id="highestScore">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Thấp nhất</span>
+            <strong id="lowestScore">0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Họ và tên</th>
+                <th>P1 đúng</th>
+                <th>Điểm P1</th>
+                <th>P2 đúng</th>
+                <th>Điểm P2</th>
+                <th>P3 đúng</th>
+                <th>Điểm P3</th>
+                <th>Tổng</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="scoreTableBody">
+              <tr>
+                <td colspan="10" class="empty-state">Chọn khối và lớp để bắt đầu chấm điểm.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
